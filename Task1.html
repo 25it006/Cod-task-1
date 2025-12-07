@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Image Gallery Task</title>
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary-color: #3498db;
+            --bg-dark: rgba(0, 0, 0, 0.9);
+            --text-light: #fff;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* --- BONUS: FILTER BUTTONS --- */
+        .filter-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: none;
+            background-color: #e0e0e0;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all var(--transition-speed) ease;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* --- GALLERY GRID LAYOUT --- */
+        /* Responsive Design using CSS Grid 'auto-fit' */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            aspect-ratio: 4/3; /* Ensures uniform shape before image loads */
+        }
+
+        /* Hover Effects & Smooth Transitions */
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-speed) ease;
+            display: block;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1); /* Smooth Zoom on hover */
+        }
+
+        /* Class to hide items during filtering */
+        .gallery-item.hide {
+            display: none;
+        }
+
+
+        /* --- LIGHTBOX VIEW (Overlay) --- */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            /* Hidden by default */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-speed) ease;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 85vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            border-radius: 5px;
+        }
+
+        /* Lightbox Controls (Buttons) */
+        .lightbox-btn {
+            position: absolute;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 3rem;
+            cursor: pointer;
+            padding: 10px;
+            transition: color 0.2s;
+            z-index: 1001;
+            user-select: none;
+        }
+
+        .lightbox-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .close-btn { top: 20px; right: 30px; font-size: 4rem;}
+        .prev-btn { left: 30px; top: 50%; transform: translateY(-50%); }
+        .next-btn { right: 30px; top: 50%; transform: translateY(-50%); }
+
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 768px) {
+            .lightbox-btn { font-size: 2rem; }
+            .close-btn { font-size: 3rem; top: 10px; right: 20px; }
+            .prev-btn, .next-btn { padding: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Portfolio Gallery</h1>
+
+    <div class="filter-container">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="nature">Nature</button>
+        <button class="filter-btn" data-filter="tech">Tech</button>
+        <button class="filter-btn" data-filter="architecture">Architecture</button>
+    </div>
+
+    <div class="gallery-container">
+        <div class="gallery-item" data-category="nature">
+            <img src="https://picsum.photos/id/1015/500/375" alt="Nature River">
+        </div>
+        <div class="gallery-item" data-category="tech">
+            <img src="https://picsum.photos/id/0/500/375" alt="Laptop Tech">
+        </div>
+        <div class="gallery-item" data-category="architecture">
+            <img src="https://picsum.photos/id/1040/500/375" alt="Castle Architecture">
+        </div>
+        <div class="gallery-item" data-category="nature">
+            <img src="https://picsum.photos/id/1016/500/375" alt="Mountains Nature">
+        </div>
+        <div class="gallery-item" data-category="tech">
+            <img src="https://picsum.photos/id/180/500/375" alt="Desk Setup Tech">
+        </div>
+        <div class="gallery-item" data-category="architecture">
+            <img src="https://picsum.photos/id/1033/500/375" alt="Modern Building">
+        </div>
+        <div class="gallery-item" data-category="nature">
+            <img src="https://picsum.photos/id/1025/500/375" alt="Forest Fog">
+        </div>
+        <div class="gallery-item" data-category="tech">
+            <img src="https://picsum.photos/id/60/500/375" alt="Office Tech">
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-btn close-btn" id="close">&times;</span>
+        <span class="lightbox-btn prev-btn" id="prev">&#10094;</span>
+        <span class="lightbox-btn next-btn" id="next">&#10095;</span>
+        <img src="" alt="Lightbox view" class="lightbox-content" id="lightbox-img">
+    </div>
+
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+
+        // 1. Selections & Variables
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const galleryImages = document.querySelectorAll('.gallery-item img');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const closeBtn = document.getElementById('close');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        let currentIndex = 0;
+        let currentActiveImages = Array.from(galleryImages); // List of currently visible images based on filter
+
+        // 2. Functions for Lightbox Navigation
+        const showLightbox = (index) => {
+            currentIndex = index;
+            // Use the high-res source of the clicked image
+            lightboxImg.src = currentActiveImages[currentIndex].src; 
+            lightbox.classList.add('active');
+        }
+
+        const closeLightbox = () => {
+            lightbox.classList.remove('active');
+            setTimeout(() => { lightboxImg.src = ''; }, 300); // Clear src after transition prevents flickering
+        }
+
+        const nextImage = () => {
+            currentIndex = (currentIndex + 1) % currentActiveImages.length; // Loop back to start
+            showLightbox(currentIndex);
+        }
+
+        const prevImage = () => {
+             // Loop to end if at start
+            currentIndex = (currentIndex - 1 + currentActiveImages.length) % currentActiveImages.length;
+            showLightbox(currentIndex);
+        }
+
+        // 3. Event Listeners
+
+        // Open Lightbox when clicking thumbnails
+        // We need to re-attach listeners whenever filters change to ensure we only click visible images
+        function attachImageClickListeners() {
+            currentActiveImages.forEach((img, index) => {
+                img.parentElement.onclick = () => {
+                    showLightbox(index);
+                };
+            });
+        }
+        attachImageClickListeners(); // Initial attach
+
+        // Close Lightbox events
+        closeBtn.addEventListener('click', closeLightbox);
+        // Close when clicking outside the image area (background)
+        lightbox.addEventListener('click', (e) => {
+            if(e.target === lightbox) closeLightbox();
+        });
+
+        // Navigation events
+        nextBtn.addEventListener('click', nextImage);
+        prevBtn.addEventListener('click', prevImage);
+
+        // Keyboard Navigation support (Bonus polish)
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') nextImage();
+            if (e.key === 'ArrowLeft') prevImage();
+        });
+
+
+        // --- BONUS: FILTERING LOGIC ---
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 1. Update active button styles
+                document.querySelector('.filter-btn.active').classList.remove('active');
+                btn.classList.add('active');
+
+                // 2. Get filter category
+                const filterValue = btn.getAttribute('data-filter');
+
+                // 3. Show/Hide gallery items
+                galleryItems.forEach(item => {
+                    if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                        item.classList.remove('hide');
+                    } else {
+                        item.classList.add('hide');
+                    }
+                });
+
+                // 4. Update the list of currently visible images for the lightbox navigation to work correctly with filters
+                currentActiveImages = Array.from(document.querySelectorAll('.gallery-item:not(.hide) img'));
+                // Re-attach click listeners to the newly filtered list
+                attachImageClickListeners();
+            });
+        });
+
+    </script>
+</body>
+</html>
